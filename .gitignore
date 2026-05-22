@@ -61,6 +61,7 @@ Thumbs.db
 application.properties
 application-dev.properties
 application-prod.properties
+application-local.yml
 
 .env
 *.key

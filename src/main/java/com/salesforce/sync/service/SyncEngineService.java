@@ -4,6 +4,7 @@ import com.salesforce.sync.entity.SyncConfiguration;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -22,6 +25,7 @@ public class SyncEngineService {
     private final SalesforceService salesforceService;
     private final DataMaskingService dataMaskingService;
     private final SchemaManagerService schemaManagerService;
+    private final Executor syncTaskExecutor;
 
     public SyncResult executeSync(SyncConfiguration config) {
         SyncResult result = new SyncResult();
@@ -100,6 +104,7 @@ public class SyncEngineService {
 
             AtomicLong upserted = new AtomicLong(0);
             AtomicLong failed = new AtomicLong(0);
+            List<CompletableFuture<Long>> futures = new ArrayList<>();
 
             salesforceService.streamAllRecords(config.getSalesforceObject(), config.getBatchSize(), page -> {
                 List<Map<String, Object>> masked = new ArrayList<>(page.size());
@@ -110,8 +115,17 @@ public class SyncEngineService {
                         failed.incrementAndGet();
                     }
                 }
-                upserted.addAndGet(schemaManagerService.batchUpsert(config.getTargetTable(), masked, config.getBatchSize()));
+                if (!masked.isEmpty()) {
+                    futures.add(CompletableFuture.supplyAsync(
+                        () -> schemaManagerService.batchUpsert(config.getTargetTable(), masked, config.getBatchSize()),
+                        syncTaskExecutor));
+                }
             });
+
+            for (CompletableFuture<Long> f : futures) {
+                try { upserted.addAndGet(f.join()); }
+                catch (Exception e) { log.append("[WARN] Batch failed: ").append(e.getMessage()).append("\n"); }
+            }
 
             result.setRecordsCreated(upserted.get());
             result.setRecordsFailed(failed.get());
@@ -138,6 +152,7 @@ public class SyncEngineService {
 
             AtomicLong upserted = new AtomicLong(0);
             AtomicLong failed = new AtomicLong(0);
+            List<CompletableFuture<Long>> futures = new ArrayList<>();
 
             String soqlQuery = buildDeltaQuery(config);
             salesforceService.streamBySOQL(soqlQuery, config.getBatchSize(), page -> {
@@ -149,8 +164,17 @@ public class SyncEngineService {
                         failed.incrementAndGet();
                     }
                 }
-                upserted.addAndGet(schemaManagerService.batchUpsert(config.getTargetTable(), masked, config.getBatchSize()));
+                if (!masked.isEmpty()) {
+                    futures.add(CompletableFuture.supplyAsync(
+                        () -> schemaManagerService.batchUpsert(config.getTargetTable(), masked, config.getBatchSize()),
+                        syncTaskExecutor));
+                }
             });
+
+            for (CompletableFuture<Long> f : futures) {
+                try { upserted.addAndGet(f.join()); }
+                catch (Exception e) { log.append("[WARN] Batch failed: ").append(e.getMessage()).append("\n"); }
+            }
 
             result.setRecordsCreated(upserted.get());
             result.setRecordsFailed(failed.get());

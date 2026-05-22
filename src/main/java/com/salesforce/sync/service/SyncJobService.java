@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public class SyncJobService {
     private final SyncJobRepository syncJobRepository;
     private final SyncConfigurationRepository configRepository;
     private final SyncEngineService syncEngineService;
+    private final Executor syncTaskExecutor;
 
     public SyncJobDTO triggerSync(Long configId) {
         SyncConfiguration config = configRepository.findById(configId)
@@ -43,8 +45,8 @@ public class SyncJobService {
         SyncJob savedJob = syncJobRepository.save(job);
         log.info("Created sync job: {} for configuration: {}", savedJob.getId(), configId);
 
-        // Run sync asynchronously
-        new Thread(() -> executeSyncAsync(savedJob.getId(), config)).start();
+        // Run sync asynchronously via thread pool
+        syncTaskExecutor.execute(() -> executeSyncAsync(savedJob.getId(), config));
 
         return SyncJobDTO.from(savedJob);
     }
@@ -79,6 +81,13 @@ public class SyncJobService {
             }
 
             syncJobRepository.save(job);
+
+            // Refresh next scheduled run time on the config
+            configRepository.findById(job.getConfiguration().getId()).ifPresent(cfg -> {
+                cfg.setNextScheduledAt(SyncConfigService.computeNextRun(cfg.getCronExpression()));
+                configRepository.save(cfg);
+            });
+
             log.info("Sync job completed: {} with status: {}", jobId, job.getStatus());
 
         } catch (Exception e) {

@@ -2,6 +2,110 @@ import React, { useEffect, useState } from 'react';
 import { syncConfigApi } from '../api/client';
 import { X } from 'lucide-react';
 
+const WEEK_DAYS = [
+  { value: 'MON', label: 'Monday' },
+  { value: 'TUE', label: 'Tuesday' },
+  { value: 'WED', label: 'Wednesday' },
+  { value: 'THU', label: 'Thursday' },
+  { value: 'FRI', label: 'Friday' },
+  { value: 'SAT', label: 'Saturday' },
+  { value: 'SUN', label: 'Sunday' },
+];
+
+function parseCron(cron) {
+  if (!cron) return { freq: 'daily', time: '08:00', weekDay: 'MON', monthDay: 1 };
+  const daily   = cron.match(/^0 (\d+) (\d+) \* \* \?$/);
+  if (daily) return { freq: 'daily', time: `${daily[2].padStart(2,'0')}:${daily[1].padStart(2,'0')}`, weekDay: 'MON', monthDay: 1 };
+  const weekly  = cron.match(/^0 (\d+) (\d+) \? \* (\w+)$/);
+  if (weekly) return { freq: 'weekly', time: `${weekly[2].padStart(2,'0')}:${weekly[1].padStart(2,'0')}`, weekDay: weekly[3], monthDay: 1 };
+  const monthly = cron.match(/^0 (\d+) (\d+) (\d+) \* \?$/);
+  if (monthly) return { freq: 'monthly', time: `${monthly[2].padStart(2,'0')}:${monthly[1].padStart(2,'0')}`, weekDay: 'MON', monthDay: parseInt(monthly[3]) };
+  return { freq: 'daily', time: '08:00', weekDay: 'MON', monthDay: 1 };
+}
+
+function toCron(freq, time, weekDay, monthDay) {
+  const [h, m] = (time || '08:00').split(':');
+  if (freq === 'daily')   return `0 ${parseInt(m)} ${parseInt(h)} * * ?`;
+  if (freq === 'weekly')  return `0 ${parseInt(m)} ${parseInt(h)} ? * ${weekDay}`;
+  if (freq === 'monthly') return `0 ${parseInt(m)} ${parseInt(h)} ${monthDay} * ?`;
+  return `0 ${parseInt(m)} ${parseInt(h)} * * ?`;
+}
+
+function describeSchedule(freq, time, weekDay, monthDay) {
+  const label = WEEK_DAYS.find(d => d.value === weekDay)?.label || weekDay;
+  if (freq === 'daily')   return `Every day at ${time}`;
+  if (freq === 'weekly')  return `Every ${label} at ${time}`;
+  if (freq === 'monthly') return `Monthly on day ${monthDay} at ${time}`;
+  return '';
+}
+
+function CronPicker({ value, onChange }) {
+  const init = parseCron(value);
+  const [freq, setFreq]           = useState(init.freq);
+  const [time, setTime]           = useState(init.time);
+  const [weekDay, setWeekDay]     = useState(init.weekDay);
+  const [monthDay, setMonthDay]   = useState(init.monthDay);
+
+  useEffect(() => {
+    onChange(toCron(freq, time, weekDay, monthDay));
+  }, [freq, time, weekDay, monthDay]);
+
+  const btn = (f) => {
+    const isActive = freq === f;
+    return `px-5 py-2 rounded-lg border text-sm font-medium transition-colors ${
+      isActive ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+    }`;
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Frequency */}
+      <div className="flex gap-2">
+        <button type="button" className={btn('daily')}   onClick={() => setFreq('daily')}>Daily</button>
+        <button type="button" className={btn('weekly')}  onClick={() => setFreq('weekly')}>Weekly</button>
+        <button type="button" className={btn('monthly')} onClick={() => setFreq('monthly')}>Monthly</button>
+      </div>
+
+      {/* Detail options */}
+      <div className="p-4 bg-gray-50 rounded-lg space-y-3">
+        {freq === 'weekly' && (
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">Day of week</label>
+            <select value={weekDay} onChange={e => setWeekDay(e.target.value)}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm w-full max-w-xs focus:ring-2 focus:ring-blue-500">
+              {WEEK_DAYS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
+            </select>
+          </div>
+        )}
+
+        {freq === 'monthly' && (
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">Day of month</label>
+            <select value={monthDay} onChange={e => setMonthDay(parseInt(e.target.value))}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm w-full max-w-xs focus:ring-2 focus:ring-blue-500">
+              {Array.from({length: 28}, (_, i) => (
+                <option key={i+1} value={i+1}>{i+1}</option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label className="block text-sm text-gray-600 mb-1">Start time</label>
+          <input type="time" value={time} onChange={e => setTime(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      {/* Summary */}
+      <p className="text-sm text-gray-600">
+        <span className="font-medium text-gray-900">{describeSchedule(freq, time, weekDay, monthDay)}</span>
+        <span className="ml-2 font-mono text-xs text-gray-400">{toCron(freq, time, weekDay, monthDay)}</span>
+      </p>
+    </div>
+  );
+}
+
 export default function ConfigForm({ configId, onSuccess, onCancel }) {
   const [formData, setFormData] = useState({
     name: '',
@@ -202,20 +306,13 @@ export default function ConfigForm({ configId, onSuccess, onCancel }) {
 
           {/* Cron Expression */}
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1">
-              Cron Expression (Schedule)
+            <label className="block text-sm font-medium text-gray-900 mb-2">
+              Schedule *
             </label>
-            <input
-              type="text"
-              name="cronExpression"
+            <CronPicker
               value={formData.cronExpression}
-              onChange={handleChange}
-              placeholder="0 0 * * * ?"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              onChange={cron => setFormData(prev => ({ ...prev, cronExpression: cron }))}
             />
-            <p className="text-xs text-gray-500 mt-1">
-              e.g., '0 0 * * * ?' = daily at midnight
-            </p>
           </div>
 
           {/* Checkboxes */}

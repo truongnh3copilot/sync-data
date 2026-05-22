@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurations — SF Sync</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .sidebar-active { background-color: #eff6ff; color: #2563eb; border-left: 3px solid #2563eb; }
+    .sidebar-item { border-left: 3px solid transparent; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 flex h-screen overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-[220px] min-w-[220px] bg-white border-r border-gray-200 flex flex-col h-full shadow-sm">
+    <div class="bg-[#0f172a] px-4 py-4 flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-bold flex-shrink-0">SF</div>
+      <div>
+        <div class="text-white text-sm font-semibold leading-tight">SF Sync</div>
+        <div class="text-gray-400 text-[10px] tracking-widest uppercase leading-tight">Pipeline Ops</div>
+      </div>
+    </div>
+    <nav class="flex-1 overflow-y-auto py-4 px-2">
+      <div class="text-[10px] text-gray-400 uppercase tracking-widest px-2 mb-1 mt-1">Workspace</div>
+      <a href="index.html" class="sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-50 mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+        Dashboard
+      </a>
+      <a href="configurations.html" class="sidebar-active sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm font-medium mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+        Configurations
+        <span class="ml-auto bg-blue-100 text-blue-700 text-[10px] font-semibold rounded-full px-1.5 py-0.5">6</span>
+      </a>
+      <a href="sync-jobs.html" class="sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-50 mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Sync Jobs
+        <span class="ml-auto bg-blue-100 text-blue-700 text-[10px] font-semibold rounded-full px-1.5 py-0.5">12</span>
+      </a>
+      <div class="text-[10px] text-gray-400 uppercase tracking-widest px-2 mb-1 mt-4">Insights</div>
+      <a href="#" class="sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-50 mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        Throughput
+      </a>
+      <a href="#" class="sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-50 mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        Alerts
+        <span class="ml-auto bg-red-100 text-red-600 text-[10px] font-semibold rounded-full px-1.5 py-0.5">2</span>
+      </a>
+      <a href="#" class="sidebar-item flex items-center gap-2 px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-50 mb-0.5">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        Connections
+      </a>
+    </nav>
+    <div class="px-4 py-3 border-t border-gray-100">
+      <div class="flex items-center gap-2 text-xs text-gray-500">
+        <span class="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></span>
+        All connectors online
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- Top bar -->
+    <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-4 flex-shrink-0">
+      <div class="text-xs text-gray-400 whitespace-nowrap">SF Sync / <span class="text-gray-600 font-medium">Configurations</span></div>
+      <div class="flex-1 flex justify-center">
+        <div class="relative w-80">
+          <svg class="absolute left-3 top-2.5 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search configs, jobs, fields..." class="w-full pl-9 pr-16 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <span class="absolute right-3 top-2 text-[10px] text-gray-400 bg-gray-200 rounded px-1 py-0.5 font-mono">⌘K</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span class="text-xs text-gray-500 bg-gray-100 rounded px-2 py-1 font-mono">SF API 4,187 / 100k</span>
+        <span class="text-xs text-gray-500 bg-gray-100 rounded px-2 py-1 font-mono">PG 23ms</span>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="flex-1 overflow-y-auto p-6">
+
+      <!-- Page heading -->
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <h1 class="text-xl font-semibold text-gray-900">Sync Configurations</h1>
+          <p class="text-xs text-gray-500 mt-0.5">6 total · 5 active</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="border border-gray-300 text-gray-600 text-sm px-3 py-1.5 rounded hover:bg-gray-50 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
+            Filter
+          </button>
+          <button class="border border-gray-300 text-gray-600 text-sm px-3 py-1.5 rounded hover:bg-gray-50 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+            Search
+          </button>
+          <a href="new-configuration.html" class="bg-blue-600 text-white text-sm px-3 py-1.5 rounded hover:bg-blue-700 font-medium">+ New Configuration</a>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden mb-5">
+        <table class="w-full">
+          <thead>
+            <tr class="text-[11px] text-gray-400 uppercase tracking-wide bg-gray-50 border-b border-gray-200">
+              <th class="pl-4 pr-2 py-2.5 w-8"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></th>
+              <th class="text-left px-3 py-2.5 font-medium">Name</th>
+              <th class="text-left px-3 py-2.5 font-medium">Source (Salesforce)</th>
+              <th class="text-left px-3 py-2.5 font-medium">Destination (Postgres)</th>
+              <th class="text-left px-3 py-2.5 font-medium">Mode</th>
+              <th class="text-left px-3 py-2.5 font-medium">Schedule</th>
+              <th class="text-left px-3 py-2.5 font-medium">Last Run</th>
+              <th class="text-left px-3 py-2.5 font-medium">Rows</th>
+              <th class="text-left px-3 py-2.5 font-medium">Status</th>
+              <th class="text-left px-3 py-2.5 font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1: Account -->
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium"><a href="job-detail.html" class="text-blue-600 hover:underline">Account</a></td>
+              <td class="px-3 py-3 text-sm text-gray-600">Account</td>
+              <td class="px-3 py-3 text-xs text-gray-500 font-mono">public.account</td>
+              <td class="px-3 py-3"><span class="bg-slate-100 text-slate-700 text-xs font-mono px-2 py-0.5 rounded">FULL</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">Every hour</div>
+                <div class="text-[10px] text-gray-400 font-mono mt-0.5">0 0 */1 * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">22:26 / 188s</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">35,576 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-700">35,576</td>
+              <td class="px-3 py-3"><span class="bg-green-100 text-green-700 text-[11px] font-medium px-2 py-0.5 rounded-full">ACTIVE</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 2: Contact -->
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium"><a href="job-detail.html" class="text-blue-600 hover:underline">Contact</a></td>
+              <td class="px-3 py-3 text-sm text-gray-600">Contact</td>
+              <td class="px-3 py-3 text-xs text-gray-500 font-mono">public.contact</td>
+              <td class="px-3 py-3"><span class="bg-cyan-100 text-cyan-700 text-xs font-mono px-2 py-0.5 rounded">INCREMENTAL</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">Every 15 min</div>
+                <div class="text-[10px] text-gray-400 font-mono mt-0.5">0 */15 * * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">22:30 / —</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">1,283 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-700">128,430</td>
+              <td class="px-3 py-3"><span class="bg-green-100 text-green-700 text-[11px] font-medium px-2 py-0.5 rounded-full">ACTIVE</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 3: Opportunity -->
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium"><a href="job-detail.html" class="text-blue-600 hover:underline">Opportunity</a></td>
+              <td class="px-3 py-3 text-sm text-gray-600">Opportunity</td>
+              <td class="px-3 py-3 text-xs text-gray-500 font-mono">public.opportunity</td>
+              <td class="px-3 py-3"><span class="bg-cyan-100 text-cyan-700 text-xs font-mono px-2 py-0.5 rounded">INCREMENTAL</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">Every 30 min</div>
+                <div class="text-[10px] text-gray-400 font-mono mt-0.5">0 */30 * * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">22:00 / —</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">207 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-700">18,904</td>
+              <td class="px-3 py-3"><span class="bg-green-100 text-green-700 text-[11px] font-medium px-2 py-0.5 rounded-full">ACTIVE</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 4: Conf -->
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium"><a href="job-detail.html" class="text-blue-600 hover:underline">Conf</a></td>
+              <td class="px-3 py-3 text-sm text-gray-600">Conf__c</td>
+              <td class="px-3 py-3 text-xs text-gray-500 font-mono">public.conf__c</td>
+              <td class="px-3 py-3"><span class="bg-slate-100 text-slate-700 text-xs font-mono px-2 py-0.5 rounded">FULL</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">Every hour</div>
+                <div class="text-[10px] text-gray-400 font-mono mt-0.5">0 0 */1 * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">22:02 / 1s</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">154 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-700">154</td>
+              <td class="px-3 py-3"><span class="bg-green-100 text-green-700 text-[11px] font-medium px-2 py-0.5 rounded-full">ACTIVE</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 5: Schedule_Info -->
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium"><a href="job-detail.html" class="text-blue-600 hover:underline">Schedule_Info</a></td>
+              <td class="px-3 py-3 text-sm text-gray-600">Schedule_Info__c</td>
+              <td class="px-3 py-3 text-xs text-gray-500 font-mono">public.schedule_info__c</td>
+              <td class="px-3 py-3"><span class="bg-slate-100 text-slate-700 text-xs font-mono px-2 py-0.5 rounded">FULL</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">Every hour</div>
+                <div class="text-[10px] text-gray-400 font-mono mt-0.5">0 0 */1 * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-600">22:00 / —</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">89 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-700">89</td>
+              <td class="px-3 py-3"><span class="bg-green-100 text-green-700 text-[11px] font-medium px-2 py-0.5 rounded-full">ACTIVE</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 6: Lead (PAUSED) -->
+            <tr class="hover:bg-gray-50 bg-gray-50/50">
+              <td class="pl-4 pr-2 py-3"><input type="checkbox" class="rounded border-gray-300 text-blue-600" /></td>
+              <td class="px-3 py-3 text-sm font-medium text-gray-400"><a href="job-detail.html" class="text-blue-400 hover:underline">Lead</a></td>
+              <td class="px-3 py-3 text-sm text-gray-400">Lead</td>
+              <td class="px-3 py-3 text-xs text-gray-400 font-mono">public.lead</td>
+              <td class="px-3 py-3"><span class="bg-indigo-100 text-indigo-700 text-xs font-mono px-2 py-0.5 rounded">DELTA</span></td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-400">Daily at 02:00</div>
+                <div class="text-[10px] text-gray-300 font-mono mt-0.5">0 0 2 * * ?</div>
+              </td>
+              <td class="px-3 py-3">
+                <div class="text-xs text-gray-400">yesterday / —</div>
+                <div class="text-[10px] text-gray-300 mt-0.5">5,621 rows</div>
+              </td>
+              <td class="px-3 py-3 text-sm text-gray-400">41,203</td>
+              <td class="px-3 py-3"><span class="bg-amber-100 text-amber-700 text-[11px] font-medium px-2 py-0.5 rounded-full">PAUSED</span></td>
+              <td class="px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <button class="text-gray-400 hover:text-blue-600" title="Run"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="2" stroke-linejoin="round"/></svg></button>
+                  <button class="text-gray-400 hover:text-blue-600" title="Edit"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
+                  <button class="text-gray-400 hover:text-red-500" title="Delete"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer info boxes -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 flex items-start gap-3">
+          <span class="text-yellow-500 text-lg leading-none mt-0.5">⚡</span>
+          <div>
+            <div class="text-sm font-medium text-gray-800 mb-0.5">Bulk run</div>
+            <div class="text-xs text-gray-500">Select multiple configurations to run them sequentially or in parallel.</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 flex items-start gap-3">
+          <span class="text-green-500 text-lg leading-none mt-0.5">✓</span>
+          <div>
+            <div class="text-sm font-medium text-gray-800 mb-0.5">Schema drift detection <span class="text-green-600 text-xs font-normal ml-1">· on</span></div>
+            <div class="text-xs text-gray-500">SF metadata is checked before every full sync.</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+</body>
+</html>

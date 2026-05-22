@@ -29,6 +29,7 @@ public class SyncConfigDTO {
     private Boolean enabled;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private LocalDateTime nextScheduledAt;
 
     public static SyncConfigDTO from(SyncConfiguration config) {
         return SyncConfigDTO.builder()
@@ -49,6 +50,7 @@ public class SyncConfigDTO {
                 .enabled(config.getEnabled())
                 .createdAt(config.getCreatedAt())
                 .updatedAt(config.getUpdatedAt())
+                .nextScheduledAt(config.getNextScheduledAt())
                 .build();
     }
 }

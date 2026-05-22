@@ -5,12 +5,15 @@ import com.salesforce.sync.entity.SyncConfiguration;
 import com.salesforce.sync.repository.SyncConfigurationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.quartz.CronExpression;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +23,15 @@ import java.util.stream.Collectors;
 public class SyncConfigService {
 
     private final SyncConfigurationRepository repository;
+
+    static LocalDateTime computeNextRun(String cronExpr) {
+        try {
+            Date next = new CronExpression(cronExpr).getNextValidTimeAfter(new Date());
+            return next == null ? null : next.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     @Transactional
     public SyncConfigDTO create(SyncConfigDTO dto) {
@@ -38,6 +50,7 @@ public class SyncConfigService {
                 .maskingConfig(dto.getMaskingConfig())
                 .status(SyncConfiguration.SyncStatus.INACTIVE)
                 .enabled(true)
+                .nextScheduledAt(computeNextRun(dto.getCronExpression()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -82,6 +95,7 @@ public class SyncConfigService {
         config.setLastSyncDate(dto.getLastSyncDate());
         config.setFieldMapping(dto.getFieldMapping());
         config.setMaskingConfig(dto.getMaskingConfig());
+        config.setNextScheduledAt(computeNextRun(dto.getCronExpression()));
         config.setUpdatedAt(LocalDateTime.now());
 
         SyncConfiguration updated = repository.save(config);
@@ -105,6 +119,7 @@ public class SyncConfigService {
 
         config.setEnabled(enabled);
         config.setStatus(enabled ? SyncConfiguration.SyncStatus.ACTIVE : SyncConfiguration.SyncStatus.INACTIVE);
+        config.setNextScheduledAt(enabled ? computeNextRun(config.getCronExpression()) : null);
         config.setUpdatedAt(LocalDateTime.now());
 
         SyncConfiguration updated = repository.save(config);

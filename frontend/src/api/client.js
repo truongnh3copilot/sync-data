@@ -39,13 +39,13 @@ export const syncConfigApi = {
 // Sync Jobs API
 export const syncJobApi = {
   list: (page = 0, size = 10) =>
-    client.get(`/v1/sync-jobs?page=${page}&size=${size}`),
+    client.get(`/v1/sync-jobs?page=${page}&size=${size}&sort=createdAt,desc`),
 
   get: (id) =>
     client.get(`/v1/sync-jobs/${id}`),
 
   getByConfig: (configId, page = 0, size = 10) =>
-    client.get(`/v1/sync-jobs/config/${configId}?page=${page}&size=${size}`),
+    client.get(`/v1/sync-jobs/config/${configId}?page=${page}&size=${size}&sort=createdAt,desc`),
 
   getLatest: (configId) =>
     client.get(`/v1/sync-jobs/latest/${configId}`),

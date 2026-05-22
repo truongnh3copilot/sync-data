@@ -37,6 +37,10 @@ public class SyncConfiguration {
     @Column(nullable = false)
     private Integer batchSize;
 
+    @Column(nullable = false, columnDefinition = "INTEGER DEFAULT 4")
+    @Builder.Default
+    private Integer parallelism = 4;
+
     @Column(nullable = false)
     private String cronExpression; // "0 0 * * * ?" for every hour
 
@@ -67,6 +71,9 @@ public class SyncConfiguration {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "next_scheduled_at")
+    private LocalDateTime nextScheduledAt;
 
     @PrePersist
     protected void onCreate() {

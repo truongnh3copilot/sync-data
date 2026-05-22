@@ -121,7 +121,7 @@ public class SalesforceService {
     private void executeSOQLStreaming(String soql, SfConnection conn, int batchSize,
                                       Consumer<List<Map<String, Object>>> pageConsumer) {
         HttpHeaders headers = bearerHeaders(conn);
-        headers.set("Sforce-Query-Options", "batchSize=" + Math.min(batchSize, 2000));
+        headers.set("Sforce-Query-Options", "batchSize=2000");
         HttpEntity<Void> req = new HttpEntity<>(headers);
 
         URI nextUri = UriComponentsBuilder
@@ -131,9 +131,10 @@ public class SalesforceService {
                 .build()
                 .toUri();
 
-        int pageNum = 0;
+        List<Map<String, Object>> buffer = new ArrayList<>();
         int totalRecords = 0;
         Integer sfTotalSize = null;
+        int batchNum = 0;
 
         while (nextUri != null) {
             ResponseEntity<Map> response = restTemplate.exchange(nextUri, HttpMethod.GET, req, Map.class);
@@ -141,22 +142,25 @@ public class SalesforceService {
 
             if (sfTotalSize == null && body.get("totalSize") instanceof Number n) {
                 sfTotalSize = n.intValue();
-                log.info("Salesforce total records for this query: {} (page size capped at {} by SF due to wide object)",
-                        sfTotalSize, batchSize);
+                log.info("Salesforce total records: {}, DB batch size: {}", sfTotalSize, batchSize);
             }
 
-            List<Map<String, Object>> batch = (List<Map<String, Object>>) body.get("records");
-            if (batch != null && !batch.isEmpty()) {
-                for (Map<String, Object> record : batch) {
+            List<Map<String, Object>> page = (List<Map<String, Object>>) body.get("records");
+            if (page != null && !page.isEmpty()) {
+                for (Map<String, Object> record : page) {
                     record.remove("attributes");
+                    buffer.add(record);
                 }
-                pageNum++;
-                totalRecords += batch.size();
-                log.info("Page {}/{}: {} records (cumulative: {})",
-                        pageNum,
-                        sfTotalSize != null ? (int) Math.ceil((double) sfTotalSize / batch.size()) : "?",
-                        batch.size(), totalRecords);
-                pageConsumer.accept(batch);
+                totalRecords += page.size();
+
+                while (buffer.size() >= batchSize) {
+                    List<Map<String, Object>> chunk = new ArrayList<>(buffer.subList(0, batchSize));
+                    buffer = new ArrayList<>(buffer.subList(batchSize, buffer.size()));
+                    batchNum++;
+                    int total = sfTotalSize != null ? (int) Math.ceil((double) sfTotalSize / batchSize) : -1;
+                    log.info("Batch {}/{}: {} records (cumulative: {})", batchNum, total == -1 ? "?" : total, chunk.size(), totalRecords - buffer.size());
+                    pageConsumer.accept(chunk);
+                }
             }
 
             Boolean done = (Boolean) body.get("done");
@@ -168,7 +172,14 @@ public class SalesforceService {
             }
         }
 
-        log.info("Streaming complete — {} pages, {} total records", pageNum, totalRecords);
+        if (!buffer.isEmpty()) {
+            batchNum++;
+            int total = sfTotalSize != null ? (int) Math.ceil((double) sfTotalSize / batchSize) : -1;
+            log.info("Batch {}/{}: {} records (cumulative: {})", batchNum, total == -1 ? "?" : total, buffer.size(), totalRecords);
+            pageConsumer.accept(buffer);
+        }
+
+        log.info("Streaming complete — {} batches, {} total records", batchNum, totalRecords);
     }
 
     @SuppressWarnings("unchecked")
