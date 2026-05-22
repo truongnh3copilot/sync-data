@@ -82,9 +82,15 @@ public class SyncJobService {
 
             syncJobRepository.save(job);
 
-            // Refresh next scheduled run time on the config
+            // Refresh config: next scheduled time + status
+            final boolean jobSuccess = result.isSuccess();
             configRepository.findById(job.getConfiguration().getId()).ifPresent(cfg -> {
                 cfg.setNextScheduledAt(SyncConfigService.computeNextRun(cfg.getCronExpression()));
+                if (Boolean.TRUE.equals(cfg.getEnabled())) {
+                    cfg.setStatus(jobSuccess
+                            ? SyncConfiguration.SyncStatus.ACTIVE
+                            : SyncConfiguration.SyncStatus.ERROR);
+                }
                 configRepository.save(cfg);
             });
 
@@ -111,22 +117,19 @@ public class SyncJobService {
     public Page<SyncJobDTO> getAllJobs(Pageable pageable) {
         Pageable sorted = PageRequest.of(
                 pageable.getPageNumber(), pageable.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "startedAt"));
+                Sort.by(Sort.Direction.DESC, "createdAt"));
         return syncJobRepository.findAll(sorted).map(SyncJobDTO::from);
     }
 
     public Page<SyncJobDTO> getJobsByConfigId(Long configId, Pageable pageable) {
         Pageable sorted = PageRequest.of(
                 pageable.getPageNumber(), pageable.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "startedAt"));
+                Sort.by(Sort.Direction.DESC, "createdAt"));
         return syncJobRepository.findByConfigurationId(configId, sorted).map(SyncJobDTO::from);
     }
 
     public SyncJobDTO getLatestJob(Long configId) {
         List<SyncJob> jobs = syncJobRepository.findByConfigurationIdOrderByCreatedAtDesc(configId);
-        if (jobs.isEmpty()) {
-            throw new RuntimeException("No jobs found for configuration: " + configId);
-        }
-        return SyncJobDTO.from(jobs.get(0));
+        return jobs.isEmpty() ? null : SyncJobDTO.from(jobs.get(0));
     }
 }

@@ -50,6 +50,6 @@ public class SyncJobController {
     public ResponseEntity<SyncJobDTO> getLatestJob(@PathVariable Long configId) {
         log.info("Fetching latest job for configuration: {}", configId);
         SyncJobDTO job = syncJobService.getLatestJob(configId);
-        return ResponseEntity.ok(job);
+        return job != null ? ResponseEntity.ok(job) : ResponseEntity.notFound().build();
     }
 }

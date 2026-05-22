@@ -14,6 +14,8 @@ public class SyncJobDTO {
     private Long id;
     private Long configId;
     private String configName;
+    private String targetTable;
+    private String syncMode;
     private String status;
     private LocalDateTime startedAt;
     private LocalDateTime finishedAt;
@@ -37,6 +39,8 @@ public class SyncJobDTO {
                 .id(job.getId())
                 .configId(job.getConfiguration().getId())
                 .configName(job.getConfiguration().getName())
+                .targetTable(job.getConfiguration().getTargetTable())
+                .syncMode(job.getConfiguration().getSyncMode().toString())
                 .status(job.getStatus().toString())
                 .startedAt(job.getStartedAt())
                 .finishedAt(job.getFinishedAt())

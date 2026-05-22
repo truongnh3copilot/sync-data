@@ -201,9 +201,7 @@ export default function Jobs() {
                   : '';
 
                 const startedStr = job.startedAt || job.createdAt;
-                const tableSlug = job.configName
-                  ? `public.${job.configName.toLowerCase().replace(/\s+/g, '_')}`
-                  : `config_${job.configId}`;
+                const tableSlug = job.targetTable || `config_${job.configId}`;
 
                 return (
                   <tr

@@ -48,8 +48,10 @@ public class SyncConfigService {
                 .lastSyncDate(dto.getLastSyncDate())
                 .fieldMapping(dto.getFieldMapping())
                 .maskingConfig(dto.getMaskingConfig())
-                .status(SyncConfiguration.SyncStatus.INACTIVE)
-                .enabled(true)
+                .status(Boolean.TRUE.equals(dto.getEnabled())
+                        ? SyncConfiguration.SyncStatus.ACTIVE
+                        : SyncConfiguration.SyncStatus.INACTIVE)
+                .enabled(dto.getEnabled() != null ? dto.getEnabled() : true)
                 .nextScheduledAt(computeNextRun(dto.getCronExpression()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
